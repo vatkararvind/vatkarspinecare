@@ -1,0 +1,663 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Stethoscope, 
+  Shield, 
+  User, 
+  BookOpen, 
+  Calendar, 
+  MapPin, 
+  Phone, 
+  Mail, 
+  ArrowRight, 
+  ChevronDown, 
+  ChevronUp,
+  Heart,
+  Brain,
+  Bone,
+  Award,
+  GraduationCap,
+  Users,
+  Video,
+  Clock,
+  CheckCircle,
+  XCircle,
+  Star,
+  ArrowLeft,
+  ArrowRight as ArrowRightIcon
+} from 'lucide-react';
+
+const App = () => {
+  const [activeSection, setActiveSection] = useState('home');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('spine');
+  const [expandedFaq, setExpandedFaq] = useState(null);
+
+  // Mock data for Dr. Arvind Vatkar
+  const doctorData = {
+    name: "Dr. Arvind Vatkar",
+    title: "Senior Consultant Orthopedic & Spine Surgeon",
+    qualifications: ["MBBS", "MS (Ortho)", "DNB (Ortho)"],
+    experience: "20+ Years",
+    hospital: "Fortis Hospital, Mumbai",
+    specializations: [
+      "Spinal Surgery",
+      "Minimally Invasive Spine Surgery",
+      "Trauma Surgery",
+      "Pain Management",
+      "Orthopedic Treatments"
+    ],
+    about: "Dr. Arvind Vatkar is a highly experienced orthopedic and spine surgeon with over 20 years of clinical expertise. He specializes in complex spinal surgeries, minimally invasive techniques, trauma management, and comprehensive pain management solutions. Known for his patient-centric approach and commitment to excellence, Dr. Vatkar has successfully treated thousands of patients with spine-related conditions, helping them regain mobility and improve their quality of life.",
+    achievements: [
+      "Specialist in Minimally Invasive Spine Surgery",
+      "Expert in Complex Spinal Deformities Correction",
+      "Advanced Training in Spinal Trauma Management",
+      "Recognized for Innovative Pain Management Techniques"
+    ]
+  };
+
+  const services = [
+    {
+      id: 'spine',
+      title: 'Spine Surgery',
+      description: 'Comprehensive spine surgery solutions including minimally invasive procedures for herniated discs, spinal stenosis, scoliosis, and other spinal conditions.',
+      icon: <SpineIcon />,
+      procedures: [
+        "Microdiscectomy",
+        "Spinal Fusion",
+        "Endoscopic Spine Surgery",
+        "Percutaneous Laser Disc Decompression",
+        "Vertebroplasty & Kyphoplasty"
+      ]
+    },
+    {
+      id: 'trauma',
+      title: 'Trauma Surgery',
+      description: 'Emergency and reconstructive trauma surgery for fractures, dislocations, and complex injuries involving bones, joints, and soft tissues.',
+      icon: <TraumaIcon />,
+      procedures: [
+        "Fracture Fixation",
+        "Joint Reconstruction",
+        "Complex Trauma Management",
+        "Limb Salvage Procedures",
+        "Post-Traumatic Rehabilitation"
+      ]
+    },
+    {
+      id: 'pain',
+      title: 'Pain Management',
+      description: 'Advanced pain management techniques including interventional procedures, medication management, and physical therapy for chronic pain conditions.',
+      icon: <PainIcon />,
+      procedures: [
+        "Epidural Steroid Injections",
+        "Nerve Blocks",
+        "Radiofrequency Ablation",
+        "Spinal Cord Stimulation",
+        "Multimodal Pain Therapy"
+      ]
+    },
+    {
+      id: 'ortho',
+      title: 'Orthopedic Treatment',
+      description: 'Comprehensive orthopedic care for joint disorders, sports injuries, degenerative conditions, and preventive orthopedics for all age groups.',
+      icon: <OrthoIcon />,
+      procedures: [
+        "Joint Replacement",
+        "Arthroscopic Surgery",
+        "Sports Injury Management",
+        "Osteoporosis Treatment",
+        "Pediatric Orthopedics"
+      ]
+    }
+  ];
+
+  const faqs = [
+    {
+      question: "What is the recovery time after spinal surgery?",
+      answer: "Recovery time after spinal surgery varies depending on the type of surgery and the patient's overall health. For example, a lumbar microdiscectomy typically has a recovery time of several weeks to a few months. Patients may return to work within a few weeks but should avoid heavy lifting for several months. Spinal fusion surgery has a longer recovery time, with patients needing several months before returning to normal activities."
+    },
+    {
+      question: "How long does it take to recover from minimally invasive spine surgery?",
+      answer: "Recovery from minimally invasive procedures like endoscopic surgery or percutaneous laser disc decompression is generally faster with less pain and discomfort. Most patients can return to light activities within a week or two, though full recovery and return to strenuous activities may take several weeks to months."
+    },
+    {
+      question: "When can I start physical therapy after spine surgery?",
+      answer: "Your surgeon will provide specific instructions on when you can begin physical therapy. Typically, physical therapy starts a few weeks after surgery to help you regain strength, mobility, and function. The timing depends on the type of surgery performed and your individual healing progress."
+    },
+    {
+      question: "What are the risks associated with spinal surgery?",
+      answer: "Like any surgery, spinal procedures carry potential risks including infection, bleeding, nerve damage, and complications from anesthesia. However, with modern techniques and experienced surgeons, these risks are minimized. Your surgeon will discuss all potential risks and benefits before your procedure."
+    },
+    {
+      question: "Do you treat pediatric spine conditions?",
+      answer: "Yes, we provide comprehensive care for pediatric spine conditions including scoliosis, kyphosis, and congenital spinal abnormalities. Our approach is tailored to the unique needs of growing children and adolescents."
+    }
+  ];
+
+  const testimonials = [
+    {
+      name: "Rajesh Patel",
+      location: "Mumbai",
+      rating: 5,
+      text: "Dr. Vatkar performed my spinal fusion surgery with exceptional skill. His attention to detail and compassionate care made my recovery much smoother than I expected. I'm back to my daily activities without pain!"
+    },
+    {
+      name: "Priya Sharma",
+      location: "Thane",
+      rating: 5,
+      text: "After years of chronic back pain, Dr. Vatkar recommended minimally invasive surgery. The procedure was quick, and I was walking within days. His team provided excellent post-operative care and guidance."
+    },
+    {
+      name: "Amit Desai",
+      location: "Bandra",
+      rating: 4,
+      text: "I was skeptical about spine surgery, but Dr. Vatkar explained everything clearly and addressed all my concerns. The results have been life-changing. Highly recommend his expertise."
+    }
+  ];
+
+  const galleryImages = [
+    "https://placehold.co/600x400/3b82f6/ffffff?text=Dr.+Vatkar+Consulting",
+    "https://placehold.co/600x400/10b981/ffffff?text=Spine+Surgery+Procedure",
+    "https://placehold.co/600x400/f59e0b/ffffff?text=Patient+Recovery",
+    "https://placehold.co/600x400/8b5cf6/ffffff?text=Medical+Conference",
+    "https://placehold.co/600x400/059669/ffffff?text=Team+Training",
+    "https://placehold.co/600x400/ec4899/ffffff?text=Patient+Education"
+  ];
+
+  const scrollToSection = (sectionId) => {
+    setActiveSection(sectionId);
+    setIsMenuOpen(false);
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const toggleFaq = (index) => {
+    setExpandedFaq(expandedFaq === index ? null : index);
+  };
+
+  const ServiceCard = ({ service, isActive, onClick }) => (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className={`cursor-pointer p-6 rounded-xl border-2 transition-all duration-300 ${
+        isActive 
+          ? 'border-blue-500 bg-blue-50 shadow-lg' 
+          : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+      }`}
+      onClick={onClick}
+    >
+      <div className="flex items-center mb-4">
+        <div className={`p-3 rounded-full mr-4 ${isActive ? 'bg-blue-500 text-white' : 'bg-gray-100 text-blue-600'}`}>
+          {service.icon}
+        </div>
+        <h3 className={`text-xl font-bold ${isActive ? 'text-blue-700' : 'text-gray-800'}`}>{service.title}</h3>
+      </div>
+      <p className={`text-gray-600 mb-4 ${isActive ? 'text-blue-800' : ''}`}>{service.description}</p>
+      <button className={`flex items-center text-sm font-medium ${isActive ? 'text-blue-600' : 'text-blue-500'}`}>
+        Learn More <ArrowRight className="ml-1 w-4 h-4" />
+      </button>
+    </motion.div>
+  );
+
+  const TestimonialCard = ({ testimonial }) => (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+      className="bg-white p-6 rounded-xl shadow-md border border-gray-100"
+    >
+      <div className="flex items-center mb-4">
+        {[...Array(5)].map((_, i) => (
+          <Star
+            key={i}
+            className={`w-5 h-5 ${i < testimonial.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
+          />
+        ))}
+      </div>
+      <p className="text-gray-700 mb-4 italic">"{testimonial.text}"</p>
+      <div className="flex items-center">
+        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+          {testimonial.name.charAt(0)}
+        </div>
+        <div className="ml-3">
+          <h4 className="font-semibold text-gray-800">{testimonial.name}</h4>
+          <p className="text-sm text-gray-500">{testimonial.location}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+
+  const FaqItem = ({ question, answer, index, expanded, toggle }) => (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="mb-4"
+    >
+      <button
+        onClick={() => toggle(index)}
+        className="w-full text-left p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-300 transition-colors duration-200 flex justify-between items-center"
+      >
+        <span className="font-medium text-gray-800">{question}</span>
+        {expanded ? (
+          <ChevronUp className="w-5 h-5 text-blue-500" />
+        ) : (
+          <ChevronDown className="w-5 h-5 text-gray-400" />
+        )}
+      </button>
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mt-2 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500"
+          >
+            <p className="text-gray-700">{answer}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Header */}
+      <header className="bg-white shadow-md sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
+                <Stethoscope className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-gray-800">Dr. Arvind Vatkar</h1>
+                <p className="text-sm text-gray-600">Senior Consultant Orthopedic & Spine Surgeon</p>
+              </div>
+            </div>
+            
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center space-x-8">
+              {['home', 'about', 'services', 'testimonials', 'contact'].map((item) => (
+                <button
+                  key={item}
+                  onClick={() => scrollToSection(item)}
+                  className={`capitalize font-medium transition-colors duration-200 ${
+                    activeSection === item 
+                      ? 'text-blue-600 border-b-2 border-blue-600' 
+                      : 'text-gray-700 hover:text-blue-600'
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </nav>
+            
+            {/* Mobile Menu Button */}
+            <button
+              className="md:hidden text-gray-700 focus:outline-none"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen ? (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
+          
+          {/* Mobile Navigation */}
+          {isMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden py-4 border-t border-gray-200"
+            >
+              {['home', 'about', 'services', 'testimonials', 'contact'].map((item) => (
+                <button
+                  key={item}
+                  onClick={() => scrollToSection(item)}
+                  className={`block w-full text-left py-2 capitalize font-medium ${
+                    activeSection === item 
+                      ? 'text-blue-600' 
+                      : 'text-gray-700 hover:text-blue-600'
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section id="home" className="py-16 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col lg:flex-row items-center gap-12">
+            <div className="lg:w-1/2">
+              <motion.div
+                initial={{ opacity: 0, x: -100 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8 }}
+                className="relative"
+              >
+                <img
+                  src="https://placehold.co/500x600/ffffff/3b82f6?text=Dr.+Arvind+Vatkar"
+                  alt="Dr. Arvind Vatkar"
+                  className="rounded-xl shadow-2xl"
+                />
+                <div className="absolute -bottom-4 -right-4 bg-blue-600 text-white p-4 rounded-full">
+                  <Award className="w-6 h-6" />
+                </div>
+              </motion.div>
+            </div>
+            <div className="lg:w-1/2">
+              <motion.div
+                initial={{ opacity: 0, x: 100 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+              >
+                <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                  Expert Spine & Orthopedic Care
+                </h1>
+                <p className="text-xl text-gray-600 mb-6">
+                  Dr. Arvind Vatkar, Senior Consultant Orthopedic & Spine Surgeon with 20+ years of experience providing advanced surgical solutions for spine, trauma, and orthopedic conditions.
+                </p>
+                <div className="flex flex-wrap gap-4 mb-8">
+                  {doctorData.qualifications.map((qual, index) => (
+                    <span key={index} className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                      {qual}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <button
+                    onClick={() => scrollToSection('services')}
+                    className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors duration-300 flex items-center justify-center"
+                  >
+                    Explore Services <ArrowRight className="ml-2 w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={() => scrollToSection('contact')}
+                    className="border-2 border-blue-600 text-blue-600 px-6 py-3 rounded-lg font-medium hover:bg-blue-50 transition-colors duration-300 flex items-center justify-center"
+                  >
+                    Book Appointment
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section id="about" className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">About Dr. Arvind Vatkar</h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Dedicated to providing exceptional orthopedic and spine care with compassion and expertise
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-12">
+            <div>
+              <img
+                src="https://placehold.co/600x400/3b82f6/ffffff?text=Dr.+Vatkar+at+Conference"
+                alt="Dr. Arvind Vatkar at Conference"
+                className="rounded-xl shadow-lg mb-6"
+              />
+              <div className="bg-gray-50 p-6 rounded-xl">
+                <h3 className="text-xl font-bold text-gray-800 mb-4">Professional Highlights</h3>
+                <ul className="space-y-3">
+                  {doctorData.achievements.map((achievement, index) => (
+                    <li key={index} className="flex items-start">
+                      <CheckCircle className="w-5 h-5 text-green-500 mt-1 mr-2" />
+                      <span className="text-gray-700">{achievement}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            
+            <div>
+              <div className="mb-8">
+                <h3 className="text-2xl font-bold text-gray-800 mb-4">Professional Background</h3>
+                <p className="text-gray-700 mb-6">{doctorData.about}</p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">{doctorData.experience}</div>
+                    <div className="text-sm text-gray-600">Years of Experience</div>
+                  </div>
+                  <div className="bg-green-50 p-4 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">1000+</div>
+                    <div className="text-sm text-gray-600">Successful Surgeries</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div>
+                <h3 className="text-2xl font-bold text-gray-800 mb-4">Specializations</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {doctorData.specializations.map((specialization, index) => (
+                    <div key={index} className="flex items-center bg-gray-100 px-3 py-2 rounded-lg">
+                      <Heart className="w-4 h-4 text-red-500 mr-2" />
+                      <span className="text-gray-700">{specialization}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section id="services" className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Our Services</h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Comprehensive orthopedic and spine care solutions tailored to your specific needs
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {services.map((service) => (
+              <ServiceCard
+                key={service.id}
+                service={service}
+                isActive={activeTab === service.id}
+                onClick={() => setActiveTab(service.id)}
+              />
+            ))}
+          </div>
+          
+          {/* Service Details */}
+          <div className="bg-white rounded-xl shadow-lg p-8">
+            <div className="flex items-center mb-6">
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-4">
+                {services.find(s => s.id === activeTab)?.icon}
+              </div>
+              <h3 className="text-2xl font-bold text-gray-800">{services.find(s => s.id === activeTab)?.title}</h3>
+            </div>
+            <p className="text-gray-700 mb-6">{services.find(s => s.id === activeTab)?.description}</p>
+            
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="text-lg font-semibold text-gray-800 mb-4">Procedures Offered</h4>
+                <ul className="space-y-2">
+                  {services.find(s => s.id === activeTab)?.procedures.map((procedure, index) => (
+                    <li key={index} className="flex items-center">
+                      <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                      <span className="text-gray-700">{procedure}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-lg font-semibold text-gray-800 mb-4">Why Choose Us?</h4>
+                <ul className="space-y-2">
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                    <span className="text-gray-700">Experienced surgical team</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                    <span className="text-gray-700">Advanced minimally invasive techniques</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                    <span className="text-gray-700">Personalized treatment plans</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-2" />
+                    <span className="text-gray-700">Comprehensive post-operative care</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section id="testimonials" className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Patient Testimonials</h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Hear what our patients have to say about their experience with Dr. Arvind Vatkar
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, index) => (
+              <TestimonialCard key={index} testimonial={testimonial} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Frequently Asked Questions</h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Answers to common questions about spine surgery, recovery, and treatment options
+            </p>
+          </div>
+          
+          <div className="max-w-4xl mx-auto">
+            {faqs.map((faq, index) => (
+              <FaqItem
+                key={index}
+                question={faq.question}
+                answer={faq.answer}
+                index={index}
+                expanded={expandedFaq === index}
+                toggle={toggleFaq}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery Section */}
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Our Gallery</h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              See moments from our practice, conferences, and patient care
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+            {galleryImages.map((image, index) => (
+              <div key={index} className="overflow-hidden rounded-xl shadow-md">
+                <img
+                  src={image}
+                  alt={`Gallery image ${index + 1}`}
+                  className="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-16 bg-blue-600 text-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Contact Us</h2>
+            <p className="text-xl max-w-3xl mx-auto">
+              Schedule an appointment or get in touch with our team for any inquiries
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-12">
+            <div>
+              <h3 className="text-2xl font-bold mb-6">Get in Touch</h3>
+              <div className="space-y-6">
+                <div className="flex items-start">
+                  <MapPin className="w-6 h-6 mr-4 mt-1" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Hospital Address</h4>
+                    <p className="text-blue-100">Fortis Hospital, Mumbai</p>
+                    <p className="text-blue-100">Opposite to Andheri Subway, Andheri East</p>
+                    <p className="text-blue-100">Mumbai, Maharashtra 400069</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start">
+                  <Phone className="w-6 h-6 mr-4 mt-1" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Phone</h4>
+                    <p className="text-blue-100">+91 22 1234 5678</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start">
+                  <Mail className="w-6 h-6 mr-4 mt-1" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Email</h4>
+                    <p className="text-blue-100">dr.arvind.vatkar@fortishealthcare.com</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start">
+                  <Clock className="w-6 h-6 mr-4 mt-1" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Working Hours</h4>
+                    <p className="text-blue-100">Monday - Saturday: 9:00 AM - 6:00 PM</p>
+                    <p className="text-blue-100">Sunday: By Appointment Only</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="mt-8">
+                <h4 className="font-semibold mb-4">Follow Us</h4>
+                <div className="flex space-x-4">
+                  <a href="#" className="bg-white text-blue-600 p-3 rounded-full hover:bg-blue-100 transition-colors duration-300">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.991 4.388 10.954 10.125 11.854v-8.384H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.198-4.669 1.199 0 2.277.202 3.255.604v3.078H16.57c-.903 0-1.705.328-2.068.966-.364.638-.567 1.428-.567 2.403v2.83h4.198v3.47h-4.198v8.384C19.612 23.027 24 18.064 24 12.073z"/>
+                    </svg>
+                  </a>
+                  <a href="#" className="bg-white text-blue-600 p-3 rounded-full hover:bg-blue-100 transition-colors duration-300">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M23.953 4.57a10 10 0 00-5.356-5.356 10.003 10.003 0 00-6.913 6.913 10.003 10.003 0 006.913 6.913 10 10 0 005.356-5.356 10.003 10.003 0 000-13.826zm-11.19 7.413a5.25 5.25 0 110-10.5 5.25 5.25 0 010 10.5zm0 0a8.25 8.25 0 100-16.5 8.25 8.25 0 000 16.5z"/>
+                    </svg>
+                  </a>
+                  <a href="#" className="bg-white text-blue-600 p-3 rounded-full hover:bg-blue-100 transition-colors duration-300">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M20.447 20.452h-3.55v-5.878c0-1.405-.028-3.202-1.956-3.202-1.958 0-2.256 1.523-2.256 3.098v6.001h-3.55V8.62h3.37v1.675h.05c0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .21 0 .07 0 .14 0 .
